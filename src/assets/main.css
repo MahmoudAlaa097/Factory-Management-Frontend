@@ -1,0 +1,128 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;900&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap');
+@import "tailwindcss";
+
+/* ── Tailwind token mapping ──────────────────────────────────────────── */
+@theme {
+    --color-surface:          var(--bg);
+    --color-card:             var(--card-bg);
+    --color-card-border:      var(--card-border);
+    --color-text-primary:     var(--title);
+    --color-text-secondary:   var(--subtitle);
+    --color-text-label:       var(--label);
+    --color-accent:           #3B82F6;
+    --color-accent-hover:     #2563EB;
+    --color-input:            var(--input-bg);
+    --color-input-text:       var(--input-text);
+    --color-input-ring:       var(--input-ring);
+    --color-input-focus:      var(--input-ring-focus);
+    --color-sidebar:          var(--sidebar-bg);
+    --color-topbar:           var(--topbar-bg);
+    --color-border:           var(--border);
+    --color-error:            var(--error-text);
+    --color-error-bg:         var(--error-bg);
+    --color-lang-pill:        var(--lang-pill-bg);
+    --color-lang-active:      var(--lang-active-bg);
+    --color-lang-active-text: var(--lang-active-text);
+    --color-lang-inactive:    var(--lang-inactive);
+    --color-deco:             var(--deco-color);
+
+    --color-status-open:      #EF4444;
+    --color-status-progress:  #F59E0B;
+    --color-status-resolved:  #10B981;
+    --color-status-accepted:  #3B82F6;
+    --color-status-approved:  #8B5CF6;
+    --color-status-closed:    #64748B;
+
+    --font-cairo: 'Cairo', sans-serif;
+    --font-inter: 'Inter', sans-serif;
+}
+
+/* ── Base resets ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Light tokens ────────────────────────────────────────────────────── */
+html.light {
+    --bg:               #F8FAFC;
+    --card-bg:          #FFFFFF;
+    --card-border:      #E2E8F0;
+    --card-shadow:      0 20px 40px rgba(148, 163, 184, 0.25);
+    --title:            #0F172A;
+    --subtitle:         #94A3B8;
+    --label:            #475569;
+    --input-bg:         #F1F5F9;
+    --input-text:       #0F172A;
+    --input-ph:         #94A3B8;
+    --input-ring:       #E2E8F0;
+    --input-ring-focus: #3B82F6;
+    --toggle-icon:      #64748B;
+    --toggle-hover:     #0F172A;
+    --lang-pill-bg:     #F1F5F9;
+    --lang-active-bg:   #3B82F6;
+    --lang-active-text: #FFFFFF;
+    --lang-inactive:    #94A3B8;
+    --sidebar-bg:       #FFFFFF;
+    --sidebar-border:   #E2E8F0;
+    --topbar-bg:        #FFFFFF;
+    --topbar-border:    #E2E8F0;
+    --text-primary:     #0F172A;
+    --text-secondary:   #94A3B8;
+    --border:           #E2E8F0;
+    --error-text:       #EF4444;
+    --error-bg:         rgba(239, 68, 68, 0.08);
+    --error-border:     rgba(239, 68, 68, 0.2);
+    --field-error:      #EF4444;
+    --deco-color:       #0F172A;
+}
+
+/* ── Dark tokens ─────────────────────────────────────────────────────── */
+html.dark {
+    --bg:               #0F172A;
+    --card-bg:          #1E293B;
+    --card-border:      #334155;
+    --card-shadow:      0 25px 50px rgba(0, 0, 0, 0.5);
+    --title:            #F8FAFC;
+    --subtitle:         #94A3B8;
+    --label:            #94A3B8;
+    --input-bg:         #0F172A;
+    --input-text:       #F8FAFC;
+    --input-ph:         #475569;
+    --input-ring:       #334155;
+    --input-ring-focus: #3B82F6;
+    --toggle-icon:      #64748B;
+    --toggle-hover:     #F8FAFC;
+    --lang-pill-bg:     #0F172A;
+    --lang-active-bg:   #3B82F6;
+    --lang-active-text: #FFFFFF;
+    --lang-inactive:    #475569;
+    --sidebar-bg:       #1E293B;
+    --sidebar-border:   #334155;
+    --topbar-bg:        #1E293B;
+    --topbar-border:    #334155;
+    --text-primary:     #F8FAFC;
+    --text-secondary:   #94A3B8;
+    --border:           #334155;
+    --error-text:       #FCA5A5;
+    --error-bg:         rgba(239, 68, 68, 0.08);
+    --error-border:     rgba(239, 68, 68, 0.2);
+    --field-error:      #FCA5A5;
+    --deco-color:       #F8FAFC;
+}
+
+/* ── Global base styles ──────────────────────────────────────────────── */
+body {
+    background-color: var(--bg);
+    color: var(--title);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+html[dir="rtl"] body { font-family: 'Cairo', sans-serif; }
+html[dir="ltr"] body { font-family: 'Inter', sans-serif; }
+
+.material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }

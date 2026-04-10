@@ -1,0 +1,17 @@
+{
+    "login": {
+        "title":           "Factory Management System",
+        "subtitle":        "Sign in to your account",
+        "username":        "Username",
+        "usernamePH":      "Enter your username",
+        "password":        "Password",
+        "passwordPH":      "Enter your password",
+        "forgot":          "Forgot password?",
+        "submit":          "Sign In",
+        "submitting":      "Signing in...",
+        "errorInvalid":    "Invalid username or password",
+        "errorServer":     "Something went wrong, please try again",
+        "errorUsername":   "Username is required",
+        "errorPassword":   "Password is required"
+    }
+}
