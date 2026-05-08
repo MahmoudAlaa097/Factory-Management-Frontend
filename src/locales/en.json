@@ -13,5 +13,55 @@
         "errorServer":     "Something went wrong, please try again",
         "errorUsername":   "Username is required",
         "errorPassword":   "Password is required"
+    },
+    "nav": {
+        "dashboard":    "Dashboard",
+        "machines":     "Machines",
+        "faults":       "Faults",
+        "technicians":  "Technicians",
+        "inventory":    "Inventory",
+        "analysis":     "Analysis",
+        "reports":      "Reports",
+        "settings":     "Settings",
+        "theme":        "Theme",
+        "language":     "Language",
+        "logout":       "Logout"
+    },
+    "topbar": {
+        "main":         "Main",
+        "overview":     "Overview",
+        "logs":         "Logs",
+        "schedule":     "Schedule",
+        "search":       "Search systems...",
+        "pageTitle":    "Dashboard Overview"
+    },
+    "dashboard": {
+        "totalMachines":    "Total Machines",
+        "openFaults":       "Open Faults",
+        "inProgress":       "In Progress",
+        "resolvedToday":    "Resolved Today",
+        "activeTechs":      "Active Techs",
+        "faultBreakdown":   "Fault Status Breakdown",
+        "faultFrequency":   "Fault Frequency Over Time",
+        "last7Days":        "Last 7 Days",
+        "machinePerf":      "Machine Performance",
+        "mostFaults":       "Most Faults on a Single Machine",
+        "incidents":        "Incidents / 30d",
+        "viewMachine":      "View Machine",
+        "liveActivity":     "Live Activity Feed",
+        "autoSyncing":      "Auto-Syncing",
+        "viewHistory":      "View History Logs",
+        "statusOpen":       "Open",
+        "statusProgress":   "In Progress",
+        "statusResolved":   "Resolved",
+        "statusAccepted":   "Accepted",
+        "statusApproved":   "Approved",
+        "statusClosed":     "Closed",
+        "days": {
+            "mon": "MON",
+            "wed": "WED",
+            "fri": "FRI",
+            "sun": "SUN"
+        }
     }
 }

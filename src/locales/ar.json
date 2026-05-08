@@ -13,5 +13,55 @@
         "errorServer":     "حدث خطأ، يرجى المحاولة لاحقاً",
         "errorUsername":   "اسم المستخدم مطلوب",
         "errorPassword":   "كلمة المرور مطلوبة"
+    },
+    "nav": {
+        "dashboard":    "لوحة التحكم",
+        "machines":     "الآلات",
+        "faults":       "الأعطال",
+        "technicians":  "الفنيون",
+        "inventory":    "المخزون",
+        "analysis":     "التحليل",
+        "reports":      "التقارير",
+        "settings":     "الإعدادات",
+        "theme":        "المظهر",
+        "language":     "اللغة",
+        "logout":       "تسجيل الخروج"
+    },
+    "topbar": {
+        "main":         "الرئيسية",
+        "overview":     "نظرة عامة",
+        "logs":         "السجلات",
+        "schedule":     "الجدول",
+        "search":       "البحث في الأنظمة...",
+        "pageTitle":    "نظرة عامة على لوحة التحكم"
+    },
+    "dashboard": {
+        "totalMachines":    "إجمالي الآلات",
+        "openFaults":       "الأعطال المفتوحة",
+        "inProgress":       "قيد التنفيذ",
+        "resolvedToday":    "تم حلها اليوم",
+        "activeTechs":      "الفنيون النشطون",
+        "faultBreakdown":   "توزيع حالات الأعطال",
+        "faultFrequency":   "تكرار الأعطال عبر الزمن",
+        "last7Days":        "آخر 7 أيام",
+        "machinePerf":      "أداء الآلات",
+        "mostFaults":       "أكثر آلة بها أعطال",
+        "incidents":        "حادثة / 30 يوم",
+        "viewMachine":      "عرض الآلة",
+        "liveActivity":     "آخر الأنشطة",
+        "autoSyncing":      "تزامن تلقائي",
+        "viewHistory":      "عرض سجل الأنشطة",
+        "statusOpen":       "مفتوح",
+        "statusProgress":   "قيد التنفيذ",
+        "statusResolved":   "تم الحل",
+        "statusAccepted":   "مقبول",
+        "statusApproved":   "معتمد",
+        "statusClosed":     "مغلق",
+        "days": {
+            "mon": "الإثنين",
+            "wed": "الأربعاء",
+            "fri": "الجمعة",
+            "sun": "الأحد"
+        }
     }
 }
