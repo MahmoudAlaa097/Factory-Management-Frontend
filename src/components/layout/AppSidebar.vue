@@ -90,8 +90,9 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { HorizontalDots, GridIcon, BoxCubeIcon, ErrorIcon, UserGroupIcon, BoxIcon, PieChartIcon, DocsIcon, BellIcon, TableIcon, SettingsIcon } from '@/icons'
+import { GridIcon, BoxCubeIcon, ErrorIcon, UserGroupIcon, BoxIcon, PieChartIcon, DocsIcon, BellIcon, TableIcon, SettingsIcon } from '@/icons'
 import { useSidebar } from '@/composables/useSidebar'
+import HorizontalDots from '@/icons/HorizontalDots.vue'
 
 const route = useRoute()
 const auth = useAuthStore()
@@ -101,11 +102,12 @@ const menuGroups = [
   {
     title: 'Main',
     items: [
-      { name: 'Dashboard',    path: '/',              icon: GridIcon       },
-      { name: 'Machines',     path: '/machines',      icon: BoxCubeIcon    },
-      { name: 'Faults',       path: '/faults',        icon: ErrorIcon      },
-      { name: 'Technicians',  path: '/technicians',   icon: UserGroupIcon  },
-      { name: 'Inventory',    path: '/inventory',     icon: BoxIcon        },
+      { name: 'Dashboard',          path: '/',                    icon: GridIcon       },
+      { name: 'Maintenance Entry',  path: '/maintenance-entry',   icon: SettingsIcon   },
+      { name: 'Machines',           path: '/machines',            icon: BoxCubeIcon    },
+      { name: 'Faults',             path: '/faults',              icon: ErrorIcon      },
+      { name: 'Technicians',        path: '/technicians',         icon: UserGroupIcon  },
+      { name: 'Inventory',          path: '/inventory',           icon: BoxIcon        },
     ],
   },
   {

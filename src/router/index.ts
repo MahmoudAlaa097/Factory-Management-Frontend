@@ -32,6 +32,12 @@ const router = createRouter({
       meta: { title: 'Dashboard', layout: 'app', requiresAuth: true },
     },
     {
+      path: '/maintenance-entry',
+      name: 'MaintenanceEntry',
+      component: () => import('@/views/Entry/MaintenanceEntryView.vue'),
+      meta: { title: 'Maintenance Entry', layout: 'app', requiresAuth: true },
+    },
+    {
       path: '/machines',
       name: 'Machines',
       component: () => import('@/views/Machines/MachinesView.vue'),

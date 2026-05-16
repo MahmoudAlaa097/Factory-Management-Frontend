@@ -2,12 +2,19 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import api from '@/services/api'
 
-interface User {
+interface Employee {
   id: number
   name: string
-  username: string
+  code: number
   role: string
   management: string | null
+  division: string | null
+}
+
+interface User {
+  id: number
+  username: string
+  employee: Employee
   [key: string]: unknown
 }
 

@@ -124,48 +124,16 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import api from '@/services/api'
 import CommonGridShape from '@/components/common/CommonGridShape.vue'
+import { useLogin } from '@/composables/useAuth'
 
-const router = useRouter()
-const auth = useAuthStore()
+const { login, loading, error } = useLogin()
 
 const username = ref('')
 const password = ref('')
 const showPassword = ref(false)
-const loading = ref(false)
-const error = ref('')
 
-const handleSubmit = async () => {
-  if (!username.value || !password.value) {
-    error.value = 'Please enter your username and password.'
-    return
-  }
-
-  loading.value = true
-  error.value = ''
-
-  try {
-    const response = await api.post('/login', {
-      username: username.value,
-      password: password.value,
-    })
-
-    const { token, user } = response.data.data
-    auth.setAuth({ token, user })
-    router.push({ name: 'Dashboard' })
-  } catch (err) {
-    console.log('status:', err.response?.status)
-  console.log('data:', err.response?.data)
-  if (err.response?.status === 401) {
-    error.value = 'Invalid username or password.'
-  } else {
-    error.value = 'Something went wrong. Please try again.'
-  }
-  } finally {
-    loading.value = false
-  }
+const handleSubmit = () => {
+  login(username.value, password.value)
 }
 </script>
