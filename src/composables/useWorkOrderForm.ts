@@ -3,6 +3,8 @@ import { useAuthStore } from '@/stores/auth'
 import { WorkOrderService } from '@/services/workOrderServices'
 import type {
   WorkOrderType,
+  RequesterType,
+
   FaultWorkOrder,
   PreventiveWorkOrder,
   TaskWorkOrder,
@@ -11,36 +13,31 @@ import type {
 export function useWorkOrderForm() {
   const auth = useAuthStore()
 
-  // ── Type ────────────────────────────────────────────────────
   const type = ref<WorkOrderType>('fault')
 
-  // ── Base fields ─────────────────────────────────────────────
   const base = reactive({
-    machine_id: null as number | null,
-    technician_ids: [] as number[],
-    start_time: '',
-    end_time: null as string | null,
-    notes: '',
+    machine_id:       null as number | null,
+    technician_ids:   [] as number[],
+    date:             new Date().toISOString().split('T')[0],  // today as default
+    duration_minutes: null as number | null,
+    notes:            '',
   })
 
-  // ── Fault fields ────────────────────────────────────────────
   const fault = reactive({
     affected_components: [] as { section_id: number; component_id: number }[],
   })
 
-  // ── Preventive fields ───────────────────────────────────────
   const preventive = reactive({
     maintenance_type: '',
-    is_finished: false,
   })
 
-  // ── Task fields ─────────────────────────────────────────────
   const task = reactive({
-    task_title: '',           // matches backend field name
-    division_id: null as number | null,
+    task_title:     '',
+    task_tag:       null as string | null,
+    requester_type: null as RequesterType | null,
+    requester_id:   null as number | null,
   })
 
-  // ── Helpers ─────────────────────────────────────────────────
   function addFaultComponent(section_id: number, component_id: number) {
     fault.affected_components.push({ section_id, component_id })
   }
@@ -49,36 +46,33 @@ export function useWorkOrderForm() {
     fault.affected_components.splice(index, 1)
   }
 
-  // ── Payload ─────────────────────────────────────────────────
   const payload = computed(() => {
     const basePayload = {
       ...base,
-      type: type.value,
-      logged_by: (auth.user as any)?.employee?.id ?? null,  // employee.id from auth response
+      type:      type.value,
+      logged_by: (auth.user as any)?.employee?.id ?? null,
     }
 
     if (type.value === 'fault') {
-      return {
-        ...basePayload,
-        affected_components: fault.affected_components,
-      } as FaultWorkOrder
+      return { ...basePayload, affected_components: fault.affected_components } as FaultWorkOrder
     }
 
     if (type.value === 'preventive') {
       return { ...basePayload, ...preventive } as PreventiveWorkOrder
     }
 
-    return { ...basePayload, ...task } as TaskWorkOrder
+    // task — strip machine_id
+    const { machine_id, ...taskBase } = basePayload
+    return { ...taskBase, ...task } as TaskWorkOrder
   })
 
-  // ── Submit state ────────────────────────────────────────────
-  const isSubmitting = ref(false)
-  const errors = ref<Record<string, string[]>>({})
+  const isSubmitting   = ref(false)
+  const errors         = ref<Record<string, string[]>>({})
   const successMessage = ref<string | null>(null)
 
   async function submit() {
-    isSubmitting.value = true
-    errors.value = {}
+    isSubmitting.value   = true
+    errors.value         = {}
     successMessage.value = null
 
     try {
@@ -86,16 +80,8 @@ export function useWorkOrderForm() {
       successMessage.value = 'Work order logged successfully.'
       reset()
     } catch (err: unknown) {
-      if (
-        err &&
-        typeof err === 'object' &&
-        'response' in err &&
-        (err as { response?: { status?: number; data?: { errors?: Record<string, string[]> } } })
-          .response?.status === 422
-      ) {
-        errors.value =
-          (err as { response: { data: { errors: Record<string, string[]> } } })
-            .response.data.errors ?? {}
+      if (err && typeof err === 'object' && 'response' in err && (err as any).response?.status === 422) {
+        errors.value = (err as any).response.data.errors ?? {}
       } else {
         errors.value = { general: ['An unexpected error occurred. Please try again.'] }
       }
@@ -104,25 +90,20 @@ export function useWorkOrderForm() {
     }
   }
 
-  // ── Reset ───────────────────────────────────────────────────
   function reset() {
     type.value = 'fault'
-
-    base.machine_id = null
-    base.technician_ids = []
-    base.start_time = ''
-    base.end_time = null
-    base.notes = ''
-
+    base.machine_id       = null
+    base.technician_ids   = []
+    base.date             = new Date().toISOString().split('T')[0]
+    base.duration_minutes = null
+    base.notes            = ''
     fault.affected_components = []
-
     preventive.maintenance_type = ''
-    preventive.is_finished = false
-
-    task.task_title = ''
-    task.division_id = null
-
-    errors.value = {}
+    task.task_title     = ''
+    task.task_tag   = null
+    task.requester_type = null
+    task.requester_id   = null
+    errors.value         = {}
     successMessage.value = null
   }
 

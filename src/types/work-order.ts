@@ -1,12 +1,14 @@
-export type WorkOrderType = 'fault' | 'preventive' | 'task'
+export type WorkOrderType  = 'fault' | 'preventive' | 'task'
+export type RequesterType  = 'division' | 'management'
 
 export interface BaseWorkOrder {
   id?: number
   type: WorkOrderType
-  machine_id?: number
+  date: string
+  duration_minutes: number
   technician_ids: number[]
   logged_by?: number | null
-  start_time: string
+  start_time?: string | null
   end_time?: string | null
   notes?: string
   created_at?: string
@@ -14,6 +16,7 @@ export interface BaseWorkOrder {
 
 export interface FaultWorkOrder extends BaseWorkOrder {
   type: 'fault'
+  machine_id: number
   affected_components: FaultAffectedLocation[]
 }
 
@@ -24,14 +27,16 @@ export interface FaultAffectedLocation {
 
 export interface PreventiveWorkOrder extends BaseWorkOrder {
   type: 'preventive'
+  machine_id: number
   maintenance_type: string
-  is_finished: boolean
 }
 
 export interface TaskWorkOrder extends BaseWorkOrder {
   type: 'task'
-  task_title: string        // was 'title' — matches backend field name
-  division_id?: number | null
+  task_title: string
+  task_tag?: string | null
+  requester_type: RequesterType | null
+  requester_id: number | null
 }
 
 export type WorkOrder =

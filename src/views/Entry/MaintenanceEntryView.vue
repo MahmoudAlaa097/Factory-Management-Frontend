@@ -8,7 +8,6 @@
 
     <ComponentCard title="Select Work Order Type">
 
-      <!-- Type switch -->
       <AppSelect
         v-model="type"
         label="Work Order Type"
@@ -17,10 +16,8 @@
         placeholder="Select type"
       />
 
-      <!-- Base fields -->
-      <WorkOrderBaseFields :form="form" />
+      <WorkOrderBaseFields :form="form" :type="type" />
 
-      <!-- Dynamic section -->
       <FaultSection
         v-if="type === 'fault'"
         :form="form"
@@ -49,7 +46,7 @@
         </ul>
       </div>
 
-      <!-- Success message -->
+      <!-- Success -->
       <div
         v-if="form.successMessage.value"
         class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-900/20"
@@ -59,11 +56,7 @@
         </p>
       </div>
 
-      <!-- Submit -->
-      <Submit
-        @submit="form.submit"
-        :loading="form.isSubmitting.value"
-      />
+      <Submit @submit="form.submit" :loading="form.isSubmitting.value" />
 
     </ComponentCard>
   </div>
@@ -71,7 +64,6 @@
 
 <script setup lang="ts">
 import { useWorkOrderForm } from '@/composables/useWorkOrderForm'
-
 import PageHeader        from '@/components/common/PageHeader.vue'
 import ComponentCard     from '@/components/common/ComponentCard.vue'
 import AppSelect         from '@/components/forms/FormElements/AppSelect.vue'
@@ -85,7 +77,7 @@ const { type, ...form } = useWorkOrderForm()
 
 const typeOptions = [
   { value: 'fault',      label: 'Fault' },
-  { value: 'preventive', label: 'Preventive' },
+  { value: 'preventive', label: 'Preventive Maintenance' },
   { value: 'task',       label: 'Task' },
 ]
 </script>

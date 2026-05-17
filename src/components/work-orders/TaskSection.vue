@@ -1,43 +1,45 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-    <InputField
-      label="Task Title"
-      placeholder="Describe the task"
-      :modelValue="form.task.task_title"
-      @update:modelValue="form.task.task_title = $event"
-    />
+    <div class="md:col-span-2">
+      <InputField
+        label="Task Title"
+        placeholder="Describe the task"
+        :modelValue="form.task.task_title"
+        @update:modelValue="form.task.task_title = $event"
+      />
+    </div>
 
-    <AppSelect
-      label="Division"
-      placeholder="Select division"
-      :modelValue="form.task.division_id"
-      :options="divisionOptions"
-      @update:modelValue="form.task.division_id = $event as number | null"
+    <AppCombobox
+      label="Tag"
+      placeholder="e.g. BRC, Complementary..."
+      :modelValue="form.task.task_tag ?? ''"
+      :options="tags"
+      @update:modelValue="form.task.task_tag = $event || null"
     />
 
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import InputField from '@/components/forms/FormElements/InputField.vue'
-import AppSelect from '@/components/forms/FormElements/AppSelect.vue'
-import { DivisionService } from '@/services/workOrderServices'
+import AppCombobox from '@/components/forms/FormElements/AppCombobox.vue'
+import { WorkOrderService } from '@/services/workOrderServices'
 import type { useWorkOrderForm } from '@/composables/useWorkOrderForm'
 
 defineProps<{
   form: Omit<ReturnType<typeof useWorkOrderForm>, 'type'>
 }>()
 
-const divisions = ref<{ id: number; name: string }[]>([])
-
-const divisionOptions = computed(() =>
-  divisions.value.map(d => ({ value: d.id, label: d.name }))
-)
+const tags = ref<string[]>([])
 
 onMounted(async () => {
-  const res = await DivisionService.getAll()
-  divisions.value = res.data.data
+  try {
+    const res = await WorkOrderService.getTags()
+    tags.value = res.data.data
+  } catch {
+    tags.value = []
+  }
 })
 </script>

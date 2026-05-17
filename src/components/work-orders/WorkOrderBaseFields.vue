@@ -1,24 +1,48 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-    <AppSelect
-      label="Division"
-      placeholder="Select division"
-      :modelValue="selectedDivisionId"
-      :options="divisionOptions"
-      :disabled="loadingDivisions"
-      @update:modelValue="onDivisionChange($event as number | null)"
-    />
+    <!-- Fault / Preventive: Division → Machine cascade -->
+    <template v-if="type !== 'task'">
+      <AppSelect
+        label="Division"
+        placeholder="Select division"
+        :modelValue="selectedDivisionId"
+        :options="leafDivisionOptions"
+        :disabled="loadingDivisions"
+        @update:modelValue="onDivisionChange($event as number | null)"
+      />
 
-    <AppSelect
-      label="Machine"
-      placeholder="Select a machine"
-      :modelValue="form.base.machine_id"
-      :options="machineOptions"
-      :disabled="!selectedDivisionId || loadingMachines"
-      @update:modelValue="form.base.machine_id = $event as number | null"
-    />
+      <AppSelect
+        label="Machine"
+        placeholder="Select a machine"
+        :modelValue="form.base.machine_id"
+        :options="machineOptions"
+        :disabled="!selectedDivisionId || loadingMachines"
+        @update:modelValue="form.base.machine_id = $event as number | null"
+      />
+    </template>
 
+    <!-- Task: Requester type toggle + dynamic select -->
+    <template v-else>
+      <AppSelect
+        label="Requested By"
+        :modelValue="form.task.requester_type"
+        :options="requesterTypeOptions"
+        placeholder="Division or Management?"
+        @update:modelValue="onRequesterTypeChange($event as 'division' | 'management' | null)"
+      />
+
+      <AppSelect
+        label="Requester"
+        placeholder="Select requester"
+        :modelValue="form.task.requester_id"
+        :options="requesterOptions"
+        :disabled="!form.task.requester_type || loadingRequesters"
+        @update:modelValue="form.task.requester_id = $event as number | null"
+      />
+    </template>
+
+    <!-- Technicians -->
     <div class="md:col-span-2">
       <AppMultiSelect
         label="Technicians"
@@ -29,20 +53,24 @@
       />
     </div>
 
+    <!-- Date -->
     <InputField
-      label="Start Time"
-      type="datetime-local"
-      :modelValue="form.base.start_time"
-      @update:modelValue="form.base.start_time = $event"
+      label="Date"
+      type="date"
+      :modelValue="form.base.date"
+      @update:modelValue="form.base.date = $event"
     />
 
+    <!-- Duration -->
     <InputField
-      label="End Time"
-      type="datetime-local"
-      :modelValue="form.base.end_time ?? ''"
-      @update:modelValue="form.base.end_time = $event || null"
+      label="Duration (minutes)"
+      type="number"
+      placeholder="e.g. 90"
+      :modelValue="form.base.duration_minutes !== null ? String(form.base.duration_minutes) : ''"
+      @update:modelValue="form.base.duration_minutes = Number($event) || null"
     />
 
+    <!-- Notes -->
     <div class="md:col-span-2">
       <InputField
         label="Notes"
@@ -60,14 +88,16 @@ import { ref, computed, onMounted } from 'vue'
 import InputField from '@/components/forms/FormElements/InputField.vue'
 import AppSelect from '@/components/forms/FormElements/AppSelect.vue'
 import AppMultiSelect from '@/components/forms/FormElements/AppMultiSelect.vue'
-import { MachineService, EmployeeService, DivisionService } from '@/services/workOrderServices'
+import { MachineService, EmployeeService, DivisionService, ManagementService } from '@/services/workOrderServices'
 import type { useWorkOrderForm } from '@/composables/useWorkOrderForm'
+import type { WorkOrderType } from '@/types/work-order'
 
 const props = defineProps<{
   form: Omit<ReturnType<typeof useWorkOrderForm>, 'type'>
+  type: WorkOrderType
 }>()
 
-// ── Divisions (leaf only — no parent role) ────────────────────
+// ── Divisions ─────────────────────────────────────────────────
 const allDivisions = ref<{ id: number; name: string; parent_division_id: number | null }[]>([])
 const loadingDivisions = ref(false)
 const selectedDivisionId = ref<number | null>(null)
@@ -76,13 +106,13 @@ const parentIds = computed(() =>
   new Set(allDivisions.value.map(d => d.parent_division_id).filter(Boolean))
 )
 
-const divisionOptions = computed(() =>
+const leafDivisionOptions = computed(() =>
   allDivisions.value
-    .filter(d => !parentIds.value.has(d.id))  // leaf: not a parent of anyone
+    .filter(d => !parentIds.value.has(d.id))
     .map(d => ({ value: d.id, label: d.name }))
 )
 
-// ── Machines (filtered by selected division) ──────────────────
+// ── Machines ──────────────────────────────────────────────────
 const allMachines = ref<{ id: number; number: number; division_id: number }[]>([])
 const loadingMachines = ref(false)
 
@@ -104,24 +134,48 @@ const technicianOptions = computed(() =>
   technicians.value.map(t => ({ value: t.id, label: `${t.name} (#${t.code})` }))
 )
 
+// ── Task requester ────────────────────────────────────────────
+const managements = ref<{ id: number; type: string }[]>([])
+const loadingRequesters = ref(false)
+
+const requesterTypeOptions = [
+  { value: 'division',   label: 'Division' },
+  { value: 'management', label: 'Management' },
+]
+
+const requesterOptions = computed(() => {
+  if (props.form.task.requester_type === 'division')   return leafDivisionOptions.value
+  if (props.form.task.requester_type === 'management') return managements.value.map(m => ({ value: m.id, label: m.type }))
+  return []
+})
+
+const onRequesterTypeChange = (value: 'division' | 'management' | null) => {
+  props.form.task.requester_type = value
+  props.form.task.requester_id   = null
+}
+
 // ── Fetch on mount ────────────────────────────────────────────
 onMounted(async () => {
-  loadingDivisions.value = true
-  loadingMachines.value = true
+  loadingDivisions.value  = true
+  loadingMachines.value   = true
+  loadingRequesters.value = true
   try {
-    const [divRes, machRes, techRes] = await Promise.all([
+    const [divRes, machRes, techRes, mgmtRes] = await Promise.all([
       DivisionService.getAll(),
       MachineService.getAll(),
       EmployeeService.getTechnicians(),
+      ManagementService.getAll(),
     ])
-    allDivisions.value = divRes.data?.data ?? []
-    allMachines.value = machRes.data?.data ?? []
-    technicians.value = techRes.data?.data ?? []
+    allDivisions.value = divRes.data?.data  ?? []
+    allMachines.value  = machRes.data?.data ?? []
+    technicians.value  = techRes.data?.data ?? []
+    managements.value  = mgmtRes.data?.data ?? []
   } catch (e) {
     console.error('WorkOrderBaseFields fetch error:', e)
   } finally {
-    loadingDivisions.value = false
-    loadingMachines.value = false
+    loadingDivisions.value  = false
+    loadingMachines.value   = false
+    loadingRequesters.value = false
   }
 })
 </script>
